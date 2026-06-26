@@ -42,6 +42,22 @@ class NavigationHelper {
         viewController.navigationController?.pushViewController(newRecipeViewController, animated: true)
     }
     
+    // navigate to the New Recipe screen pre-populated for editing an existing recipe
+    static func goToEditRecipeView(from viewController: UIViewController, index: Int, recipeList: [Recipe], favourites: Favourites?) {
+        let newRecipeStoryboard = UIStoryboard(name: "NewRecipe", bundle: nil)
+        guard let newRecipeViewController = newRecipeStoryboard.instantiateViewController(withIdentifier: "NewRecipe") as? NewRecipeViewController else {
+            ErrorHandler.shared.showError(message: "Unable to instantiate NewRecipeViewController from NewRecipe storyboard")
+            return
+        }
+
+        newRecipeViewController.recipeList = recipeList
+        newRecipeViewController.favourites = favourites
+        newRecipeViewController.editingIndex = index
+        newRecipeViewController.existingRecipe = recipeList[index]
+
+        viewController.navigationController?.pushViewController(newRecipeViewController, animated: true)
+    }
+
     // handle popping the view controller to the previous VC in the stack
     static func popViewController(from viewController: UIViewController) {
         viewController.navigationController?.popViewController(animated: true)

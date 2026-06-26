@@ -33,6 +33,7 @@
                         <rect key="frame" x="120" y="23" width="80" height="34"/>
                         <constraints>
                             <constraint firstAttribute="width" constant="80" id="kAG-B3-pmD"/>
+                            <constraint firstAttribute="height" constant="34" id="uom-ht-001"/>
                         </constraints>
                         <fontDescription key="fontDescription" type="system" pointSize="14"/>
                         <textInputTraits key="textInputTraits"/>
@@ -44,6 +45,9 @@
                     </textField>
                     <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="HLu-tI-Jwo" userLabel="Title Text Field">
                         <rect key="frame" x="220" y="23" width="166" height="34"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="34" id="ttl-ht-001"/>
+                        </constraints>
                         <fontDescription key="fontDescription" type="system" pointSize="14"/>
                         <textInputTraits key="textInputTraits"/>
                         <userDefinedRuntimeAttributes>

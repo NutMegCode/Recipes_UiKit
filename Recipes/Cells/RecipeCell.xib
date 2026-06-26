@@ -27,14 +27,14 @@
                         <color key="tintColor" systemColor="systemYellowColor"/>
                         <constraints>
                             <constraint firstAttribute="width" secondItem="ode-AG-4Ja" secondAttribute="height" multiplier="1:1" id="CX8-NK-Pmm"/>
+                            <constraint firstAttribute="height" constant="26" id="hT9-ht-str"/>
                         </constraints>
                     </imageView>
                 </subviews>
                 <constraints>
-                    <constraint firstItem="ode-AG-4Ja" firstAttribute="top" secondItem="P6B-eN-Egn" secondAttribute="top" constant="4" id="78O-ib-z3J"/>
+                    <constraint firstItem="ode-AG-4Ja" firstAttribute="centerY" secondItem="P6B-eN-Egn" secondAttribute="centerY" id="sY3-cY-str"/>
                     <constraint firstItem="uuK-Du-IeA" firstAttribute="centerY" secondItem="P6B-eN-Egn" secondAttribute="centerY" id="KTx-Kn-30i"/>
                     <constraint firstAttribute="trailing" secondItem="ode-AG-4Ja" secondAttribute="trailing" constant="12" id="MeD-VK-3dU"/>
-                    <constraint firstAttribute="bottom" secondItem="ode-AG-4Ja" secondAttribute="bottom" constant="4" id="mZw-yJ-Tz3"/>
                     <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="uuK-Du-IeA" secondAttribute="trailing" constant="12" id="ooc-aI-DgH"/>
                     <constraint firstItem="uuK-Du-IeA" firstAttribute="leading" secondItem="P6B-eN-Egn" secondAttribute="leading" constant="12" id="zQi-Ot-XLf"/>
                 </constraints>

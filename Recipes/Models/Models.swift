@@ -13,23 +13,24 @@ class Recipe: Codable {
     var serves: Double?
     var description: String?
     var ingredients: [Ingredient?]
-    var method: String?
+    var tools: [String]
+    var method: [String]
     var isFavourite: Bool
 
     // initialisation
-    init(name: String? = nil, serves: Double? = nil, description: String? = nil, ingredients: [Ingredient] = [], method: String? = nil, isFavourite: Bool = false) {
+    init(name: String? = nil, serves: Double? = nil, description: String? = nil, ingredients: [Ingredient] = [], tools: [String] = [], method: [String] = [], isFavourite: Bool = false) {
         self.name = name
         self.serves = serves
         self.description = description
         self.ingredients = ingredients
+        self.tools = tools
         self.method = method
         self.isFavourite = isFavourite
     }
-    
+
     // a function to determine if the entire class actually has no data
     func isEmpty() -> Bool {
-        
-        return name?.isEmpty ?? true && serves == nil && description?.isEmpty ?? true && ingredients.isEmpty && method?.isEmpty ?? true
+        return name?.isEmpty ?? true && serves == nil && description?.isEmpty ?? true && ingredients.isEmpty && method.isEmpty
     }
 }
 

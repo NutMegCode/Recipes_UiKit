@@ -17,17 +17,20 @@ class NewIngredientCell: UITableViewCell {
     
     override func awakeFromNib() {
         super.awakeFromNib()
-        // Initialization code
-        
-        qtyTextField.layer.borderColor = UIColor.lightGray.cgColor
-        qtyTextField.layer.borderWidth = 0.5
-        
-        uomTextField.layer.borderColor = UIColor.lightGray.cgColor
-        uomTextField.layer.borderWidth = 0.5
-        
-        titleTextField.layer.borderColor = UIColor.lightGray.cgColor
-        titleTextField.layer.borderWidth = 0.5
-        
+
+        applyTextFieldStyle(to: qtyTextField)
+        applyTextFieldStyle(to: uomTextField)
+        applyTextFieldStyle(to: titleTextField)
+
+        qtyTextField.placeholder = "Qty"
+        uomTextField.placeholder = "Unit"
+        titleTextField.placeholder = "Ingredient"
+    }
+
+    func setIngredient(_ ingredient: Ingredient) {
+        qtyTextField.text = getDoubleToString(ingredient.quantity)
+        uomTextField.text = ingredient.uom
+        titleTextField.text = ingredient.name
     }
 
     func getIngredient() -> Ingredient? {
