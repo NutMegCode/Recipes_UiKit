@@ -39,11 +39,13 @@ class DashboardViewController: UIViewController {
     // This will fire before we first show the dashboard, or when we pop back to the dashboard
     override func viewWillAppear(_ animated: Bool){
         super.viewWillAppear(animated)
-        
+
+        navigationController?.setNavigationBarHidden(true, animated: animated)
+
         // refresh the favourites and recipe lists once popping back, we may have added something new, or something deleted
         favourites = FavouritesStorage().loadFavourites()
         recipeList = RecipeStorage().loadRecipes()
-        
+
         // make it pretty in case we have poped back after deleting the last recipe
         handleEmptyView()
         recipeTable.reloadData()
@@ -55,7 +57,11 @@ class DashboardViewController: UIViewController {
         // set up the table, empty view, and favourites filter for our first load of the dashboard
         setupTable()
         handleEmptyView()
-        filterFavouritesImage.image = filtered ? UIImage(systemName: "star.fill") : UIImage(systemName: "star")
+        filterFavouritesImage.image = starImage(filled: filtered)
+        filterFavouritesImage.tintColor = filtered ? .systemYellow : .systemGray3
+
+        EmptyLabel.textAlignment = .center
+        EmptyLabel.textColor = .secondaryLabel
         
     }
     
@@ -70,10 +76,13 @@ class DashboardViewController: UIViewController {
     let recipeCellIdentifier = "RecipeCell"
 
     private func setupTable() {
-        
         let recipeCellNib = UINib(nibName: recipeCellIdentifier, bundle: nil)
         recipeTable.register(recipeCellNib, forCellReuseIdentifier: recipeCellIdentifier)
-        
+        recipeTable.tableFooterView = UIView()
+        recipeTable.separatorColor = .systemGray5
+        recipeTable.separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 0)
+        recipeTable.isEditing = true
+        recipeTable.allowsSelectionDuringEditing = true
     }
     
     
@@ -90,7 +99,8 @@ class DashboardViewController: UIViewController {
         filtered.toggle()
         recipeTable.reloadData()
         
-        filterFavouritesImage.image = filtered ? UIImage(systemName: "star.fill") : UIImage(systemName: "star")
+        filterFavouritesImage.image = starImage(filled: filtered)
+        filterFavouritesImage.tintColor = filtered ? .systemYellow : .systemGray3
         handleEmptyView()
 
     }
@@ -152,11 +162,28 @@ extension DashboardViewController: UITableViewDataSource, UITableViewDelegate {
         
         if  let cell,
             recipes.count > indexPath.row { // make sure we have something
-            
-            cell.setRecipe(recipe: recipes[indexPath.row])
-            
+
+            let recipe = recipes[indexPath.row]
+            cell.setRecipe(recipe: recipe)
+            cell.onFavouriteTapped = { [weak self] in
+                guard let self else { return }
+                if recipe.isFavourite {
+                    self.favourites?.removeFromFavourites(recipe)
+                } else {
+                    self.favourites?.addToFavourites(recipe)
+                }
+                RecipeStorage().saveRecipes(self.recipeList)
+                FavouritesStorage().saveFavorites(self.favourites)
+                if self.filtered {
+                    self.recipeTable.reloadData()
+                    self.handleEmptyView()
+                } else {
+                    self.recipeTable.reloadRows(at: [indexPath], with: .none)
+                }
+            }
+
             return cell
-            
+
         } else { // handle it if we don't have a cell. This is a similar syntax to the do catch of error handling and is effectively the same outcome
             debugPrint("Error: with the ingredient Cell")
             return UITableViewCell()
@@ -166,20 +193,38 @@ extension DashboardViewController: UITableViewDataSource, UITableViewDelegate {
     
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return 50
+        return 64
+    }
+
+    func tableView(_ tableView: UITableView, editingStyleForRowAt indexPath: IndexPath) -> UITableViewCell.EditingStyle {
+        return .none
+    }
+
+    func tableView(_ tableView: UITableView, shouldIndentWhileEditingRowAt indexPath: IndexPath) -> Bool {
+        return false
+    }
+
+    func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool {
+        return !filtered
+    }
+
+    func tableView(_ tableView: UITableView, moveRowAt from: IndexPath, to: IndexPath) {
+        let recipe = recipeList.remove(at: from.row)
+        recipeList.insert(recipe, at: to.row)
+        RecipeStorage().saveRecipes(recipeList)
     }
     
     //when a cell is tapped redirect to the Recipe view
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        
+
+        tableView.deselectRow(at: indexPath, animated: true)
+
         let recipes = filtered ? recipeList.filter { $0.isFavourite } : recipeList
 
-        if recipes.count > indexPath.row{
-            
+        if recipes.count > indexPath.row {
             NavigationHelper.goToRecipeView(from: self, indexPath: indexPath, recipeList: recipeList, favourites: favourites)
-            
         }
-        
+
     }
     
 }

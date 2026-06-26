@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="23727" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23721"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" rowHeight="60" id="NMC-01-cel" customClass="NewMethodCell" customModule="Recipes" customModuleProvider="target">
+            <rect key="frame" x="0.0" y="0.0" width="398" height="60"/>
+            <autoresizingMask key="autoresizingMask"/>
+            <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="NMC-01-cel" id="NMC-cv-001">
+                <rect key="frame" x="0.0" y="0.0" width="398" height="60"/>
+                <autoresizingMask key="autoresizingMask"/>
+                <subviews>
+                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="1." textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="NML-lb-001" userLabel="Step Number Label">
+                        <rect key="frame" x="16" y="19" width="30" height="21"/>
+                        <constraints>
+                            <constraint firstAttribute="width" constant="30" id="NML-wt-001"/>
+                        </constraints>
+                        <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                        <nil key="textColor"/>
+                        <nil key="highlightedColor"/>
+                    </label>
+                    <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="NMT-tf-001" userLabel="Step Text Field">
+                        <rect key="frame" x="54" y="13" width="332" height="34"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="34" id="NMT-ht-001"/>
+                        </constraints>
+                        <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                        <textInputTraits key="textInputTraits" autocapitalizationType="sentences"/>
+                    </textField>
+                </subviews>
+                <constraints>
+                    <constraint firstItem="NML-lb-001" firstAttribute="leading" secondItem="NMC-cv-001" secondAttribute="leading" constant="16" id="NML-ld-001"/>
+                    <constraint firstItem="NML-lb-001" firstAttribute="centerY" secondItem="NMC-cv-001" secondAttribute="centerY" id="NML-cy-001"/>
+                    <constraint firstItem="NMT-tf-001" firstAttribute="leading" secondItem="NML-lb-001" secondAttribute="trailing" constant="8" id="NMT-ld-001"/>
+                    <constraint firstAttribute="trailing" secondItem="NMT-tf-001" secondAttribute="trailing" constant="12" id="NMT-tr-001"/>
+                    <constraint firstItem="NMT-tf-001" firstAttribute="centerY" secondItem="NMC-cv-001" secondAttribute="centerY" id="NMT-cy-001"/>
+                </constraints>
+            </tableViewCellContentView>
+            <connections>
+                <outlet property="stepNumberLabel" destination="NML-lb-001" id="NML-ot-001"/>
+                <outlet property="stepTextField" destination="NMT-tf-001" id="NMT-ot-001"/>
+            </connections>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
+        </tableViewCell>
+    </objects>
+</document>

@@ -8,6 +8,30 @@
 import Foundation
 import UIKit
 
+// Applies the shared input field border and corner style to any view (text views, containers, etc.)
+func applyInputFieldStyle(to view: UIView) {
+    view.layer.borderColor = UIColor.systemGray4.cgColor
+    view.layer.borderWidth = 1.0
+    view.layer.cornerRadius = 10
+    view.clipsToBounds = true
+}
+
+// Applies the shared style to a UITextField: removes the system border and adds left/right padding.
+func applyTextFieldStyle(to field: UITextField) {
+    field.borderStyle = .none
+    applyInputFieldStyle(to: field)
+    field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 0))
+    field.leftViewMode = .always
+    field.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 0))
+    field.rightViewMode = .always
+}
+
+// Returns a consistently weighted star SF Symbol. Yellow when filled, gray when not.
+func starImage(filled: Bool) -> UIImage? {
+    let config = UIImage.SymbolConfiguration(weight: .semibold)
+    return UIImage(systemName: filled ? "star.fill" : "star", withConfiguration: config)
+}
+
 // a function to convert an optional Double? type to a String.
 func getDoubleToString(_ myNum: Double?) -> String {
     

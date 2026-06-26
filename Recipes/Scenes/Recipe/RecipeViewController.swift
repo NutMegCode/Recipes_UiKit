@@ -20,15 +20,20 @@ class RecipeViewController: UIViewController {
     
     
     @IBOutlet weak var titleLabel: UILabel!
-    
+    @IBOutlet weak var deleteButtonView: UIButton!
+    @IBOutlet weak var favouriteButtonView: UIButton!
+    @IBOutlet weak var favouriteImage: UIImageView!
+
     @IBOutlet weak var descriptionLabel: UILabel!
     @IBOutlet weak var servesField: UITextField!
     @IBOutlet weak var ingredientsTable: UITableView!
+    @IBOutlet weak var toolsTable: UITableView!
     @IBOutlet weak var methodLabel: UILabel!
-    
-    @IBOutlet weak var favouriteImage: UIImageView!
-    
+
     @IBOutlet weak var ingredientTableHeight: NSLayoutConstraint!
+    @IBOutlet weak var toolTableHeight: NSLayoutConstraint!
+
+    private var favBarButtonItem: UIBarButtonItem?
     
     var index: Int? = nil
     
@@ -42,33 +47,90 @@ class RecipeViewController: UIViewController {
     
     let rowHight = 50
     
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.setNavigationBarHidden(false, animated: animated)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        // set up the display populating the UI with the selected recipes details
-        recipe = recipeList[index ?? 0]
-        
-        titleLabel.text = recipe?.name ?? "-"
-        descriptionLabel.text = recipe?.description ?? "-"
-        methodLabel.text = recipe?.method ?? "-"
-        servesField.text = getDoubleToString(recipe?.serves)
-        
-        favouriteImage.image = (recipe?.isFavourite ?? false) ? UIImage(systemName: "star.fill") : UIImage(systemName: "star")
-        
-        setupTable()
 
+        recipe = recipeList[index ?? 0]
+        title = recipe?.name
+
+        // hide the storyboard floating header views — actions live in the nav bar instead
+        titleLabel.isHidden = true
+        deleteButtonView.isHidden = true
+        favouriteButtonView.isHidden = true
+        favouriteImage.isHidden = true
+
+        descriptionLabel.text = recipe?.description ?? "-"
+        let steps = recipe?.method ?? []
+        if steps.isEmpty {
+            methodLabel.text = "-"
+        } else {
+            methodLabel.text = steps.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
+        }
+        servesField.text = getDoubleToString(recipe?.serves)
+        servesField.placeholder = "Serves"
+        applyTextFieldStyle(to: servesField)
+
+        setupNavBarItems()
+        setupTable()
     }
     
-    // set up the table, registering the cells it will use
+    private func setupNavBarItems() {
+        let isFav = recipe?.isFavourite ?? false
+
+        let favItem = UIBarButtonItem(
+            image: starImage(filled: isFav),
+            style: .plain,
+            target: self,
+            action: #selector(favouriteButtonPressed)
+        )
+        favItem.tintColor = isFav ? .systemYellow : .systemGray3
+        favBarButtonItem = favItem
+
+        let deleteItem = UIBarButtonItem(
+            image: UIImage(systemName: "trash"),
+            style: .plain,
+            target: self,
+            action: #selector(deleteButtonPressed)
+        )
+        deleteItem.tintColor = .systemRed
+
+        let editItem = UIBarButtonItem(
+            image: UIImage(systemName: "pencil"),
+            style: .plain,
+            target: self,
+            action: #selector(editButtonPressed)
+        )
+        editItem.tintColor = .systemTeal
+
+        navigationItem.rightBarButtonItems = [favItem, deleteItem, editItem]
+    }
+
+    @objc private func editButtonPressed() {
+        guard let index = index else { return }
+        NavigationHelper.goToEditRecipeView(from: self, index: index, recipeList: recipeList, favourites: favourites)
+    }
+
     let ingredientCellIdentifier = "IngredientCell"
+    let toolCellIdentifier = "ToolCell"
+    let toolRowHeight = 44
 
     private func setupTable() {
-        
         let ingredientCellNib = UINib(nibName: ingredientCellIdentifier, bundle: nil)
         ingredientsTable.register(ingredientCellNib, forCellReuseIdentifier: ingredientCellIdentifier)
-        
+        ingredientsTable.tableFooterView = UIView()
+        ingredientsTable.separatorInset = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 0)
         ingredientTableHeight.constant = CGFloat(rowHight * (recipe?.ingredients.count ?? 0))
-        
+
+        let toolCellNib = UINib(nibName: toolCellIdentifier, bundle: nil)
+        toolsTable.register(toolCellNib, forCellReuseIdentifier: toolCellIdentifier)
+        toolsTable.tableFooterView = UIView()
+        toolsTable.separatorInset = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 0)
+        toolTableHeight.constant = CGFloat(toolRowHeight * (recipe?.tools.count ?? 0))
     }
     
 
@@ -119,14 +181,14 @@ class RecipeViewController: UIViewController {
         if let recipe = recipe {
             if recipe.isFavourite {
                 favourites?.removeFromFavourites(recipe)
-            }else{
+            } else {
                 favourites?.addToFavourites(recipe)
             }
-                                    
-            favouriteImage.image = recipe.isFavourite ? UIImage(systemName: "star.fill") : UIImage(systemName: "star")
 
+            let isFav = recipe.isFavourite
+            favBarButtonItem?.image = starImage(filled: isFav)
+            favBarButtonItem?.tintColor = isFav ? .systemYellow : .systemGray3
         }
-        
     }
     
     // a button to save changes to the recipes favourites status and desired serves and return to the dashboard
@@ -144,29 +206,26 @@ class RecipeViewController: UIViewController {
     
     // a button to delete the recipe from the recipe list and favourites list if applicable
     @IBAction func deleteButtonPressed(_ sender: Any) {
-        
-        if let recipe = recipe {
+        let recipeName = recipe?.name ?? "this recipe"
+        let alert = UIAlertController(
+            title: "Delete \(recipeName)?",
+            message: "This cannot be undone.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+            guard let self, let recipe = self.recipe else { return }
             if recipe.isFavourite {
-                favourites?.removeFromFavourites(recipe)
+                self.favourites?.removeFromFavourites(recipe)
             }
-            
-            if let index = index{
-                recipeList.remove(at: index)
+            if let index = self.index {
+                self.recipeList.remove(at: index)
             }
-            
-            FavouritesStorage().saveFavorites(favourites)
-            
-            RecipeStorage().saveRecipes(recipeList)
-            
-            //then pop the VC back to dashboard
-            guard let navigationController = navigationController else {
-                fatalError("Navigation controller not found")
-            }
-            
-            navigationController.popViewController(animated: true)
-
-        }
-        
+            FavouritesStorage().saveFavorites(self.favourites)
+            RecipeStorage().saveRecipes(self.recipeList)
+            self.navigationController?.popViewController(animated: true)
+        })
+        present(alert, animated: true)
     }
     
 }
@@ -178,49 +237,44 @@ extension RecipeViewController: UITextFieldDelegate {
     
 }
 
-// code for the Ingredients table
+// code for the Ingredients and Tools tables
 extension RecipeViewController: UITableViewDataSource, UITableViewDelegate {
-    
+
     func numberOfSections(in tableView: UITableView) -> Int {
         return 1
     }
-    
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return recipe?.ingredients.count ?? 0
-    }
-    
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        
-        let cell = tableView.dequeueReusableCell(withIdentifier: ingredientCellIdentifier, for: indexPath) as? IngredientCell
-        
-        let ingredients = recipe?.ingredients
-        
-        if  let cell,
-            let ingredients,
-            ingredients.count > indexPath.row {
-            
-            if let ingredient = ingredients[indexPath.row]{
-                
-                cell.setIngredient(ingredient: ingredient)
-            } else {
-                debugPrint("Error: with the ingredient Cell")
-                return UITableViewCell()
-            }
-                        
-            return cell
-            
-        } else {
-            debugPrint("Error: with the ingredient Cell")
-            return UITableViewCell()
-        }
 
-        
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        if tableView == ingredientsTable {
+            return recipe?.ingredients.count ?? 0
+        } else {
+            return recipe?.tools.count ?? 0
+        }
     }
-    
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        if tableView == ingredientsTable {
+            let cell = tableView.dequeueReusableCell(withIdentifier: ingredientCellIdentifier, for: indexPath) as? IngredientCell
+            let ingredients = recipe?.ingredients
+            if let cell, let ingredients, ingredients.count > indexPath.row,
+               let ingredient = ingredients[indexPath.row] {
+                cell.selectionStyle = .none
+                cell.setIngredient(ingredient: ingredient)
+                return cell
+            }
+        } else {
+            let cell = tableView.dequeueReusableCell(withIdentifier: toolCellIdentifier, for: indexPath) as? ToolCell
+            let tools = recipe?.tools
+            if let cell, let tools, tools.count > indexPath.row {
+                cell.setTool(tools[indexPath.row])
+                return cell
+            }
+        }
+        return UITableViewCell()
+    }
 
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        return CGFloat(rowHight)
+        return tableView == ingredientsTable ? CGFloat(rowHight) : CGFloat(toolRowHeight)
     }
-
 }
 
